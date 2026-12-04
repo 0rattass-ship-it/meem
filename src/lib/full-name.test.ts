@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { isThreePartName } from "./full-name.ts";
+import { cleanFullName, isThreePartName } from "./full-name.ts";
 
 test("يقبل اسمًا ثلاثي الكلمات فقط", () => {
   assert.equal(isThreePartName("محمد أحمد علي"), true);
@@ -18,9 +18,7 @@ test("يرفض الأرقام والرموز", () => {
   assert.equal(isThreePartName("محمد-أحمد-علي"), false);
 });
 
-import { cleanFullName as clean2, isThreePartName as three2 } from "./full-name";
-import { test as t2, expect as e2 } from "vitest";
-t2("accepts names with invisible marks and diacritics from phone keyboards", () => {
-  e2(three2("\u200fمُحمد أحمـد علي")).toBe(true);
-  e2(clean2("\u200fمُحمد أحمـد علي")).toBe("محمد أحمد علي");
+test("accepts names with invisible marks and diacritics from phone keyboards", () => {
+  assert.equal(isThreePartName("\u200fمُحمد أحمـد علي"), true);
+  assert.equal(cleanFullName("\u200fمُحمد أحمـد علي"), "محمد أحمد علي");
 });
