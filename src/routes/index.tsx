@@ -130,13 +130,8 @@ function StorePage() {
 
     // Only show orders linked to the signed-in customer account.
     setOrdersLoadError(false);
-    const { data: orders, error } = await supabase
-      .from("orders")
-      .select(
-        "order_number, created_at, status, booking_day, delivery_time",
-      )
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+    // Customers cannot read the orders table directly; this function returns only their own orders.
+    const { data: orders, error } = await supabase.rpc("get_my_orders");
 
     if (error) {
       console.error("Loading customer orders failed:", error);

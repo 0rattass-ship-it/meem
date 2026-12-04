@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { isThreePartName } from "@/lib/full-name";
+import { cleanFullName, isThreePartName } from "@/lib/full-name";
 
 export function CustomerLoginDialog({
   open,
@@ -31,7 +31,8 @@ export function CustomerLoginDialog({
   }, [open]);
 
   async function submit() {
-    const cleanName = name.trim().replace(/\s+/g, " ");
+    const rawName = name.trim().replace(/\s+/g, " ");
+    const cleanName = cleanFullName(name);
     if (!isThreePartName(cleanName)) {
       toast.error("يجب أن يكون اسمك ثلاثي الكلمات فقط، مثل: محمد أحمد علي");
       return;
@@ -44,8 +45,13 @@ export function CustomerLoginDialog({
 
     setBusy(true);
     if (mode === "login") {
-      const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+      let { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+      // Accounts created before name cleaning used the raw typed name.
+      if (error && rawName !== cleanName) {
+        ({ error } = await supabase.auth.signInWithPassword({ email: nameToEmail(rawName), password }));
+      }
       if (error) {
+        console.error("Customer sign-in failed:", error.message);
         setBusy(false);
         toast.error("الاسم أو كلمة المرور غير صحيحة");
         return;
