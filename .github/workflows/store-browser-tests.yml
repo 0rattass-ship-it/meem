@@ -1,0 +1,40 @@
+name: Store browser regressions
+
+# Use an isolated test deployment with db/seed.sql, never the customer site.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_BASE_URL: ${{ vars.E2E_BASE_URL }}
+      E2E_CUSTOMER_NAME: ${{ vars.E2E_CUSTOMER_NAME }}
+      E2E_CUSTOMER_PASSWORD: ${{ secrets.E2E_CUSTOMER_PASSWORD }}
+      E2E_OWN_ORDER: '910001'
+      E2E_OTHER_ORDER: '910002'
+      E2E_PRODUCT_NAME: 'ساندويتش اختبار'
+      E2E_ARTIFACTS: /tmp/browser/store-regressions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require isolated test site and fixture account
+        run: |
+          test -n "$E2E_BASE_URL"
+          test -n "$E2E_CUSTOMER_NAME"
+          test -n "$E2E_CUSTOMER_PASSWORD"
+      - run: python -m pip install -r tests/e2e/requirements.txt
+      - run: python -m playwright install --with-deps chromium firefox webkit
+      - run: python -m unittest discover -s tests/e2e -p 'test_*.py' -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-test-screenshots
+          path: /tmp/browser/store-regressions/*.png
+          retention-days: 7
