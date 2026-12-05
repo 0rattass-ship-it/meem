@@ -35,12 +35,15 @@ class StoreChecks:
         response = await self.page.goto(BASE_URL + "/", wait_until="domcontentloaded")
         self.assertIsNotNone(response)
         self.assertEqual(response.status, 200)
-        await expect(self.page.get_by_role("status", name="أهلًا بك في ميم")).to_have_count(0, timeout=10000)
         await expect(self.page.get_by_role("button", name="تسجيل الدخول", exact=True)).to_be_visible()
         await expect(self.page.get_by_role("heading", name=PRODUCT, exact=True)).to_be_visible(timeout=30000)
+        await expect(self.page.get_by_role("status", name="أهلًا بك في ميم")).to_have_count(0, timeout=10000)
 
     async def asyncTearDown(self):
         ARTIFACTS.mkdir(parents=True, exist_ok=True)
+        await expect(self.page.get_by_role("status", name="أهلًا بك في ميم")).to_have_count(0, timeout=10000)
+        # Finish visual transitions before capturing the verified end state.
+        await self.page.wait_for_timeout(800)
         # Signed-in views and UI state, never tokens or network payloads.
         await self.page.screenshot(path=str(ARTIFACTS / f"{self.id()}.png"))
         await self.browser.close()
