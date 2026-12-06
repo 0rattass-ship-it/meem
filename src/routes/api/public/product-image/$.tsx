@@ -7,27 +7,27 @@ export const Route = createFileRoute("/api/public/product-image/$")({
         const raw = (params as Record<string, string>)["_splat"] ?? "";
         const path = decodeURIComponent(raw).replace(/^\/+/, "");
 
-        if (!path || path.includes("..")) {
+        if (!path || path.includes("..") || path.length > 300) {
           return new Response("Not found", { status: 404 });
         }
 
-        const supabaseUrl = process.env["SUPABASE_URL"];
-        if (!supabaseUrl) {
-          return new Response("Storage is not configured", { status: 503 });
-        }
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        const encodedPath = path.split("/").map(encodeURIComponent).join("/");
-        const imageResponse = await fetch(
-          `${supabaseUrl}/storage/v1/object/public/product-images/${encodedPath}`,
-        );
+        // Only serve images that are attached to a product in the menu.
+        const { data: product } = await supabaseAdmin
+          .from("products")
+          .select("id")
+          .in("image_url", [path, `/api/public/product-image/${path}`])
+          .limit(1)
+          .maybeSingle();
+        if (!product) return new Response("Not found", { status: 404 });
 
-        if (!imageResponse.ok || !imageResponse.body) {
-          return new Response("Not found", { status: 404 });
-        }
+        const { data, error } = await supabaseAdmin.storage.from("product-images").download(path);
+        if (error || !data) return new Response("Not found", { status: 404 });
 
-        return new Response(imageResponse.body, {
+        return new Response(data, {
           headers: {
-            "Content-Type": imageResponse.headers.get("content-type") || "image/jpeg",
+            "Content-Type": data.type || "image/jpeg",
             "Cache-Control": "public, max-age=31536000, immutable",
             "X-Content-Type-Options": "nosniff",
           },

@@ -112,7 +112,9 @@ function requestSignedUrl(path: string): Promise<string | null> {
  * localStorage, so images appear instantly on repeat visits.
  */
 export function useProductImageUrl(imageUrl: string | null | undefined) {
-  const path = storagePathFromUrl(imageUrl);
+  // Menu images are served by the app's own image route; no signing needed.
+  const isProxied = !!imageUrl && imageUrl.includes(IMAGE_PREFIX);
+  const path = isProxied ? null : storagePathFromUrl(imageUrl);
   const [url, setUrl] = useState<string | null>(() => (path ? cached(path) : null));
 
   useEffect(() => {
