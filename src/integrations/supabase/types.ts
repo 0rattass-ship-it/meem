@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.17"
+  }
   public: {
     Tables: {
       addons: {
@@ -18,6 +23,7 @@ export type Database = {
           price: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -44,6 +50,7 @@ export type Database = {
           is_active: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_of_week: number
@@ -69,6 +76,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -97,6 +105,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -127,6 +136,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_of_week?: number | null
@@ -149,7 +159,7 @@ export type Database = {
       }
       order_items: {
         Row: {
-          addons: Json
+          addons: NonNullable<Json>
           created_at: string
           id: string
           line_total: number
@@ -159,8 +169,9 @@ export type Database = {
           quantity: number
           unit_price: number
         }
+        ComputedFields: never
         Insert: {
-          addons?: Json
+          addons?: NonNullable<Json>
           created_at?: string
           id?: string
           line_total?: number
@@ -171,7 +182,7 @@ export type Database = {
           unit_price?: number
         }
         Update: {
-          addons?: Json
+          addons?: NonNullable<Json>
           created_at?: string
           id?: string
           line_total?: number
@@ -219,6 +230,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           booking_day?: number | null
@@ -269,6 +281,7 @@ export type Database = {
           payment_window: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_holder_name?: string
           account_number?: string
@@ -292,6 +305,7 @@ export type Database = {
           id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           addon_id: string
           created_at?: string
@@ -328,6 +342,7 @@ export type Database = {
           id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day_of_week: number
@@ -357,6 +372,7 @@ export type Database = {
           id: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delivery_time_id: string
@@ -403,6 +419,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           addons_required?: boolean
           badge?: Database["public"]["Enums"]["product_badge"]
@@ -457,6 +474,7 @@ export type Database = {
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           beige_booking_instruction?: string
           beige_delivery_instruction?: string
@@ -488,6 +506,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -525,7 +544,7 @@ export type Database = {
         }[]
       }
       get_my_orders: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           booking_day: number
           created_at: string
@@ -756,4 +775,3 @@ export const Constants = {
     },
   },
 } as const
-
