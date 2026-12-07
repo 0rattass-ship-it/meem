@@ -50,6 +50,13 @@
       "when": 1796564670844,
       "tag": "0006_drop_public_product_image_read",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796648343445,
+      "tag": "0007_public_read_menu_product_images",
+      "breakpoints": true
     }
   ]
 }

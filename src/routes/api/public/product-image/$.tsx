@@ -11,7 +11,7 @@ export const Route = createFileRoute("/api/public/product-image/$")({
           return new Response("Not found", { status: 404 });
         }
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { supabase: supabaseAdmin } = await import("@/integrations/supabase/client");
 
         // Only serve images that are attached to a product in the menu.
         const { data: product } = await supabaseAdmin
@@ -23,7 +23,10 @@ export const Route = createFileRoute("/api/public/product-image/$")({
         if (!product) return new Response("Not found", { status: 404 });
 
         const { data, error } = await supabaseAdmin.storage.from("product-images").download(path);
-        if (error || !data) return new Response("Not found", { status: 404 });
+        if (error || !data) {
+          console.error("product-image download failed", path, error?.message);
+          return new Response("Not found", { status: 404 });
+        }
 
         return new Response(data, {
           headers: {

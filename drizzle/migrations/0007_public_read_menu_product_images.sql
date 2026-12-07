@@ -1,0 +1,1 @@
+CREATE POLICY "Anyone can read menu product images" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'product-images' AND EXISTS (SELECT 1 FROM public.products p WHERE p.image_url = storage.objects.name OR p.image_url = '/api/public/product-image/' || storage.objects.name));
